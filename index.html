@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>InkTwin | Print rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceae3;color:#181818;font:16px/1.45 system-ui}main{margin:auto;width:min(1070px,93%);padding:30px 0}header,section,nav{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}b{font-size:27px;letter-spacing:-1px}small,button{font:bold 13px monospace;text-transform:uppercase;letter-spacing:1px}button{border:1px solid;padding:13px;cursor:pointer;background:#181818;color:white}h1{font-size:clamp(40px,6vw,78px);line-height:1;letter-spacing:-.06em;margin:45px 0 20px}section{background:#fff;padding:20px;margin:25px 0}label{display:flex;align-items:center;gap:12px;font-weight:650}input{cursor:pointer;width:64px;height:48px;border:none}nav{align-items:stretch}article{background:white;flex:1;min-width:255px;padding:20px}article:last-child{background:#faffb2}svg{width:100%;display:block;margin:12px auto}output{font-weight:700}p{max-width:760px}button:focus-visible,input:focus-visible{outline:4px solid blue}@media print{button{display:none}article{min-width:180px}main{width:100%}}
+</style><main><header><b>◩ InkTwin</b><small>Teacher edition / 01</small><button onclick="window.print()">Print a proof</button></header>
+<h1>Will both lines survive?</h1><p>Pick the two colours from a worksheet. Compare a simulated photocopy with a version that uses marks and direct labels.</p>
+<section><label>Series A<input id=a type=color value="#e34944"></label><label>Series B<input id=b type=color value="#168bc3"></label><output aria-live=polite></output><button id=reset>Reset pair</button></section>
+<nav><article><small>01 / Original</small></article><article><small>02 / Grey preview</small></article><article><small>03 / Print repair</small></article></nav>
+<p id=note></p><p>Approximation using rounded 0.299 R + 0.587 G + 0.114 B on 8-bit values. A gap under 20 triggers a trial warning. Printers differ. Check one physical copy before a run. The chart uses fictional data.</p></main>
+<script>
+const [a,b]=document.querySelectorAll('input')
+const gray=h=>Math.round(h.slice(1).match(/../g).reduce((n,s,i)=>n+parseInt(s,16)*[.299,.587,.114][i],0))
+function update(){
+ const x=gray(a.value),y=gray(b.value),gap=Math.abs(x-y)
+ document.querySelector('output').textContent='Grey gap '+gap+' / 255'
+ document.querySelector('#note').textContent=gap<20?'Close tones. Replace colour-only cues with a dashed line, distinct markers and end labels.':'Wider gap. Keep direct labels and inspect the print at actual size.'
+ document.querySelectorAll('article').forEach((card,i)=>{
+ const colors=[[a.value,b.value],['rgb('+x+','+x+','+x+')','rgb('+y+','+y+','+y+')'],['black','black']][i]
+ card.querySelector('svg')?.remove()
+ let s='<svg viewBox="0 0 280 220" role="img" aria-label="Series A finishes above series B after three crossings"><path d="M15 45H260 M15 100H260 M15 155H260" stroke="#ccc"/>'
+ ;[[150,80,138,90,38],[60,121,66,130,155]].forEach((row,j)=>{
+ let pts=row.map((v,k)=>[25+k*53,v])
+ s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="4" '+(i==2&&j?'stroke-dasharray="8 6"':'')+' points="'+pts.join(' ')+'"/>'
+ if(i==2){for(let [u,v] of pts)s+=j?'<rect x="'+(u-6)+'" y="'+(v-6)+'" width="12" height="12"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>';s+='<text x="250" y="'+(row[4]+6)+'" font-weight="bold">'+('AB'[j])+'</text>'}
+ else s+='<rect x="'+(30+125*j)+'" y="188" width="22" height="10" fill="'+colors[j]+'"/><text x="'+(60+125*j)+'" y="199">'+('AB'[j])+'</text>'
+ })
+ card.insertAdjacentHTML('beforeend',s+'</svg>')
+ })
+}
+document.oninput=update;document.querySelector('#reset').onclick=()=>{a.value=a.defaultValue;b.value=b.defaultValue;update()};update()
+</script></html>
